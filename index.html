@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adwent z polszczyzną – 14 trudnych słów</title>
+<style>
+:root{--green:#173f35;--red:#9c3d3d;--gold:#d8b36a;--cream:#fffaf0;--ink:#24352e}
+*{box-sizing:border-box}
+body{margin:0;font-family:Georgia,"Times New Roman",serif;color:var(--ink);background:radial-gradient(circle at top,#fffdf7,#e9efe7 70%);min-height:100vh}
+header{text-align:center;padding:38px 16px 24px;background:linear-gradient(135deg,#173f35,#285849);color:#fffaf0;border-bottom:5px solid var(--gold)}
+header .star{font-size:26px;color:#f1d58f;letter-spacing:10px}
+h1{font-size:clamp(28px,5vw,46px);margin:10px 0 8px;letter-spacing:1px}
+header p{margin:0;font:16px/1.5 Arial,sans-serif;color:#f5ead2}
+main{max-width:980px;margin:26px auto;padding:0 16px 42px}
+.intro{text-align:center;font:15px/1.6 Arial,sans-serif;margin:0 auto 22px;max-width:650px}
+.progress-wrap{max-width:500px;margin:0 auto 24px;font:14px Arial,sans-serif}
+.progress-label{display:flex;justify-content:space-between;margin-bottom:8px}
+.track{height:9px;background:#d9e1d8;border-radius:20px;overflow:hidden}
+.bar{height:100%;width:0;background:var(--gold);transition:width .25s}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card{min-height:150px;border:1px solid #d6c49c;border-radius:14px;background:var(--cream);box-shadow:0 5px 14px #183d2d15;overflow:hidden}
+.door{width:100%;height:100%;min-height:150px;border:0;background:linear-gradient(145deg,#1d5143,#12392f);color:#fff8e9;cursor:pointer;padding:18px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;transition:transform .15s,background .2s}
+.door:hover{background:linear-gradient(145deg,#286653,#174638);transform:translateY(-2px)}
+.number{font: bold 31px Arial,sans-serif;color:#f0d18a}
+.snow{font-size:22px;color:#f0d18a}
+.door small{font:12px Arial,sans-serif;opacity:.9}
+.content{padding:18px 16px;min-height:150px}
+.content .day{font:12px Arial,sans-serif;color:#8a7040;text-transform:uppercase;letter-spacing:1px}
+.content h2{font-size:21px;color:var(--green);margin:9px 0}
+.content p{font:14px/1.55 Arial,sans-serif;margin:0}
+.content button{margin-top:13px;border:1px solid #c8b27f;background:transparent;color:var(--green);border-radius:20px;padding:6px 12px;cursor:pointer;font:12px Arial,sans-serif}
+.footer{text-align:center;margin:26px 0 0;font:14px/1.6 Arial,sans-serif;color:#52675d}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.card,.door,.content{min-height:145px}}
+@media(max-width:360px){.grid{grid-template-columns:1fr}}
+@media print{body{background:white}.door{background:#eee;color:#222}.content{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <div class="star">✦ ❄ ✦ ❄ ✦</div>
+  <h1>Adwent z polszczyzną</h1>
+  <p>14 dni · 14 trudnych słów · klasa 8</p>
+</header>
+<main>
+  <p class="intro">Codziennie otwórz jedno okienko, poznaj nowe słowo i jego znaczenie. Spróbuj ułożyć z nim własne zdanie!</p>
+  <div class="progress-wrap">
+    <div class="progress-label"><span>Odkryte słowa</span><strong id="count">0 / 14</strong></div>
+    <div class="track"><div class="bar" id="bar"></div></div>
+  </div>
+  <section class="grid" id="calendar" aria-label="Kalendarz adwentowy"></section>
+  <p class="footer">Powodzenia! Niech polszczyzna będzie Twoją supermocą. ✨</p>
+</main>
+<script>
+const words = [
+["Ambiwalentny","Mający dwojaki, często sprzeczny charakter; wywołujący jednocześnie pozytywne i negatywne uczucia."],
+["Konstatować","Stwierdzać jakiś fakt, zauważać coś i wyciągać z tego wnioski."],
+["Dywagować","Rozważać jakiś temat w sposób odbiegający od głównego wątku; rozwodzić się nad czymś."],
+["Partykularny","Dotyczący własnego interesu, a nie dobra ogółu; kierujący się osobistymi korzyściami."],
+["Enigmatyczny","Tajemniczy, niejasny, trudny do zrozumienia lub odgadnięcia."],
+["Apodyktyczny","Narzucony w sposób stanowczy, nieznoszący sprzeciwu; osoba apodyktyczna nie dopuszcza dyskusji."],
+["Efemeryczny","Krótkotrwały, przemijający, istniejący tylko przez krótki czas."],
+["Immanentny","Wewnętrznie związany z czymś, stanowiący nieodłączną część danej rzeczy lub zjawiska."],
+["Konwenans","Przyjęte zwyczaje i zasady zachowania obowiązujące w danym środowisku lub społeczeństwie."],
+["Kuriozalny","Dziwaczny, osobliwy, tak niezwykły, że aż zaskakujący lub niedorzeczny."],
+["Koncyliacyjny","Dążący do zgody, łagodzący spory, nastawiony na porozumienie."],
+["Pragmatyczny","Kierujący się praktycznymi względami, skupiony na skuteczności i konkretnych rozwiązaniach."],
+["Rezolutny","Osoba zaradna, zdecydowana, szybko i rozsądnie podejmująca działania."],
+["Dezawuować","Podważać czyjąś wartość, znaczenie lub autorytet; pomniejszać czyjeś zasługi."]
+];
+const opened = new Set();
+const calendar = document.getElementById("calendar");
+function updateProgress(){
+  document.getElementById("count").textContent = `${opened.size} / 14`;
+  document.getElementById("bar").style.width = `${opened.size/14*100}%`;
+}
+words.forEach(([word,definition],i)=>{
+  const card=document.createElement("article");
+  card.className="card";
+  const door=document.createElement("button");
+  door.className="door";
+  door.type="button";
+  door.setAttribute("aria-label",`Otwórz okienko ${i+1}`);
+  door.innerHTML=`<span class="number">${String(i+1).padStart(2,"0")}</span><span class="snow">❄</span><strong>Otwórz okienko</strong><small>kliknij, aby odkryć słowo</small>`;
+  door.addEventListener("click",()=>{
+    if(opened.has(i)) return;
+    opened.add(i);
+    const content=document.createElement("div");
+    content.className="content";
+    content.innerHTML=`<div class="day">Okienko ${i+1}</div><h2></h2><p></p><button type="button">Zamknij okienko</button>`;
+    content.querySelector("h2").textContent=word;
+    content.querySelector("p").textContent=definition;
+    content.querySelector("button").addEventListener("click",()=>{
+      opened.delete(i);card.replaceChildren(door);updateProgress();
+    });
+    card.replaceChildren(content);
+    updateProgress();
+  });
+  card.appendChild(door);
+  calendar.appendChild(card);
+});
+</script>
+</body>
+</html>
